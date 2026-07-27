@@ -53,6 +53,7 @@ import BibleVersion from '@/components/Reader/BibleVersion.vue'
 import { READER_THEME, READER_FONT, READER_SIZE, readerOptionsStore } from '@/components/Reader/ReaderOptionsStore'
 import { XCircleIcon } from '@heroicons/vue/24/solid'
 import { authStore } from '@/stores/auth'
+import { serializeHighlightsForStorage } from '@/components/Reader/highlightPersistence'
 
 export default {
   props: ['read'],
@@ -274,16 +275,8 @@ export default {
 
       if (module && module === 'type:textContent') {
         const highlightContainerOffset = window.getHighlighterRangeOffset()
-        let ranges = highLighParts.filter((part, index) => index > 0)
-        if (ranges && ranges.filter((x) => x).length > 0) {
-          ranges = ranges.map((range) => {
-            const rangeParts = range.split('$')
-            rangeParts[0] = (parseInt(rangeParts[0], 10) - highlightContainerOffset).toString()
-            rangeParts[1] = (parseInt(rangeParts[1], 10) - highlightContainerOffset).toString()
-            return rangeParts.join('$')
-          })
-          this.$emit('saveHighlights', 'type:textContent|' + ranges.join('|'))
-        }
+        highlights = serializeHighlightsForStorage(highlights, highlightContainerOffset)
+        this.$emit('saveHighlights', highlights)
       }
     },
 
