@@ -74,18 +74,26 @@ function runBuild() {
   const viteCli = resolve(repositoryRoot, 'node_modules/vite/bin/vite.js')
 
   return new Promise((resolveBuild, rejectBuild) => {
+    const output = []
     const child = spawn(process.execPath, [viteCli, 'build'], {
       cwd: repositoryRoot,
       env: process.env,
-      stdio: 'inherit'
+      stdio: ['ignore', 'pipe', 'pipe']
     })
 
+    child.stdout.setEncoding('utf8')
+    child.stderr.setEncoding('utf8')
+    child.stdout.on('data', chunk => output.push(chunk))
+    child.stderr.on('data', chunk => output.push(chunk))
     child.once('error', rejectBuild)
     child.once('exit', (code, signal) => {
       if (code === 0) {
         resolveBuild()
       } else {
-        rejectBuild(new Error(`Build failed with ${signal ? `signal ${signal}` : `exit code ${code}`}.`))
+        rejectBuild(new Error([
+          `Build failed with ${signal ? `signal ${signal}` : `exit code ${code}`}.`,
+          output.join('').trim()
+        ].filter(Boolean).join('\n')))
       }
     })
   })
