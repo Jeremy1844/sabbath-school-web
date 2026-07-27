@@ -5,7 +5,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "build-only": "vite build"
+    "build-only": "vite build",
+    "test:build-reproducibility": "node tests/verify-build-reproducibility.mjs"
   },
   "dependencies": {
     "@tailwindcss/line-clamp": "^0.4.4",

@@ -57,5 +57,5 @@ jobs:
       - name: Install from the production lockfile
         run: yarn install --frozen-lockfile --non-interactive
 
-      - name: Build the application
-        run: yarn build
+      - name: Verify reproducible production artifacts
+        run: yarn test:build-reproducibility
