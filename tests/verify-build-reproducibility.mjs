@@ -8,10 +8,10 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourceRoot = resolve(repositoryRoot, 'src')
 const outputRoot = resolve(repositoryRoot, 'dist')
 const sharedStylesheetImport = "@import '@/absg.css';"
-const expectedOwners = new Set([
-  'src/ABSGApp.vue',
-  'src/InVerseApp.vue'
-])
+const shellOwnerCandidates = [
+  ['src/ABSGApp.vue', 'src/components/ABSG/ABSGHeader.vue'],
+  ['src/InVerseApp.vue', 'src/components/InVerse/InVerseHeader.vue']
+]
 
 async function listFiles(root, extension) {
   const files = []
@@ -36,24 +36,36 @@ async function listFiles(root, extension) {
 
 async function verifySharedStylesheetOwnership() {
   const owners = []
+  const importOnlyStyleBlocks = []
   const vueFiles = await listFiles(sourceRoot, '.vue')
 
   for (const vueFile of vueFiles) {
     const source = await readFile(vueFile, 'utf8')
+    const sourcePath = relative(repositoryRoot, vueFile).replaceAll('\\', '/')
     if (source.includes(sharedStylesheetImport)) {
-      owners.push(relative(repositoryRoot, vueFile).replaceAll('\\', '/'))
+      owners.push(sourcePath)
+    }
+
+    const styleBlocks = source.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gu)
+    for (const [, styleAttributes, styleSource] of styleBlocks) {
+      if (!/\bscoped\b/u.test(styleAttributes) &&
+          styleSource.includes(sharedStylesheetImport) &&
+          styleSource.replaceAll(sharedStylesheetImport, '').trim() === '') {
+        importOnlyStyleBlocks.push(sourcePath)
+      }
     }
   }
 
   const actualOwners = new Set(owners)
-  const missingOwners = [...expectedOwners].filter(owner => !actualOwners.has(owner))
-  const unexpectedOwners = [...actualOwners].filter(owner => !expectedOwners.has(owner))
+  const missingShellOwners = shellOwnerCandidates
+    .filter(candidates => candidates.every(candidate => !actualOwners.has(candidate)))
+    .map(candidates => candidates.join(' or '))
 
-  if (missingOwners.length || unexpectedOwners.length) {
+  if (missingShellOwners.length || importOnlyStyleBlocks.length) {
     throw new Error([
-      'Shared ABSG styles must be owned by the two application shells.',
-      `Missing owners: ${missingOwners.join(', ') || 'none'}`,
-      `Unexpected owners: ${unexpectedOwners.join(', ') || 'none'}`
+      'Shared ABSG styles must load through both application shells without import-only lazy chunks.',
+      `Missing shell owners: ${missingShellOwners.join(', ') || 'none'}`,
+      `Import-only style blocks: ${importOnlyStyleBlocks.join(', ') || 'none'}`
     ].join('\n'))
   }
 }
