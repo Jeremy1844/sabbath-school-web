@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   unit-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out source
@@ -28,6 +28,9 @@ jobs:
           cache: npm
           cache-dependency-path: tests/package-lock.json
 
+      - name: Verify workflow toolchain policy
+        run: node --test tests/web-toolchain-policy.test.cjs
+
       - name: Install the isolated test toolchain
         working-directory: tests
         run: npm ci --ignore-scripts
@@ -37,7 +40,7 @@ jobs:
         run: npm run test:coverage
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out source
@@ -46,13 +49,13 @@ jobs:
       - name: Use the deployment Node version
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 16.20.2
+          node-version: 24.18.0
 
       - name: Use the locked package manager
         run: |
           corepack enable
-          corepack prepare yarn@1.22.22 --activate
-          yarn --version
+          test "$(node --version)" = "v24.18.0"
+          test "$(yarn --version)" = "1.22.22"
 
       - name: Install from the production lockfile
         run: yarn install --frozen-lockfile --non-interactive
