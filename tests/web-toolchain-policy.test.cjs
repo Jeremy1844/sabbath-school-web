@@ -13,6 +13,10 @@ const workflow = fs.readFileSync(
   path.join(repositoryRoot, ".github", "workflows", "deploy.yml"),
   "utf8",
 )
+const testWorkflow = fs.readFileSync(
+  path.join(repositoryRoot, ".github", "workflows", "test.yml"),
+  "utf8",
+)
 
 test("repository declares the exact supported Node and Yarn toolchain", () => {
   assert.equal(
@@ -57,4 +61,28 @@ test("deployment gates a local build with this policy suite", () => {
   assert.match(workflow, /node --test tests\/web-toolchain-policy\.test\.cjs/)
   assert.match(workflow, /yarn build\b/)
   assert.doesNotMatch(workflow, /\bnpx\s+vite\b/)
+})
+
+test("the test foundation uses the supported production toolchain", () => {
+  assert.equal(
+    (testWorkflow.match(/runs-on:\s*ubuntu-24\.04/g) || []).length,
+    2,
+  )
+  assert.equal(
+    (testWorkflow.match(/node-version:\s*24\.18\.0/g) || []).length,
+    2,
+  )
+  assert.doesNotMatch(testWorkflow, /ubuntu-latest/)
+  assert.doesNotMatch(testWorkflow, /node-version:\s*16(?:\.|\b)/)
+  assert.match(testWorkflow, /corepack enable/)
+  assert.doesNotMatch(testWorkflow, /corepack prepare/)
+  assert.match(testWorkflow, /test "\$\(yarn --version\)" = "1\.22\.22"/)
+  assert.match(
+    testWorkflow,
+    /yarn install --frozen-lockfile --non-interactive/,
+  )
+  assert.match(
+    testWorkflow,
+    /node --test tests\/web-toolchain-policy\.test\.cjs/,
+  )
 })
