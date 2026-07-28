@@ -6,23 +6,32 @@ on:
       - stage
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - name: Extract branch name
         shell: bash
         run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
         id: extract_branch
-      - uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
-          node-version: '16'
-          check-latest: true
-      - name: Run install
-        uses: borales/actions-yarn@v4
-        with:
-          cmd: install
-      - run: yarn
-      - run: npx vite build `[[ "${{ steps.extract_branch.outputs.branch }}" = "stage" ]] && echo '--mode stage'`
+          node-version: '24.18.0'
+          cache: 'yarn'
+          cache-dependency-path: yarn.lock
+      - name: Verify toolchain
+        shell: bash
+        run: |
+          corepack enable
+          test "$(node --version)" = "v24.18.0"
+          test "$(yarn --version)" = "1.22.22"
+      - name: Test deployment policy
+        run: node --test tests/web-toolchain-policy.test.cjs
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --non-interactive
+      - name: Verify dependency manifests
+        run: git diff --exit-code -- package.json yarn.lock
+      - name: Build
+        run: yarn build `[[ "${{ steps.extract_branch.outputs.branch }}" = "stage" ]] && echo '--mode stage'`
       - name: Deploy
         run: aws s3 cp dist/ s3://sabbath-school`[[ "${{ steps.extract_branch.outputs.branch }}" = "stage" ]] && echo '-stage'`.adventech.io --acl "public-read" --region us-east-1 --no-progress --recursive
         env:

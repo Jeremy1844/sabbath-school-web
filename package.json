@@ -1,6 +1,10 @@
 {
   "name": "sabbath-school-web",
   "version": "2.0.0",
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=24.18.0 <25"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
