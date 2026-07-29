@@ -8,6 +8,7 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourceRoot = resolve(repositoryRoot, 'src')
 const outputRoot = resolve(repositoryRoot, 'dist')
 const sharedStylesheetImport = "@import '@/absg.css';"
+const mediaRouteNames = ['ABSGMedia', 'InVerseMedia']
 const shellOwnerCandidates = [
   ['src/ABSGApp.vue', 'src/components/ABSG/ABSGHeader.vue'],
   ['src/InVerseApp.vue', 'src/components/InVerse/InVerseHeader.vue']
@@ -99,6 +100,69 @@ function runBuild() {
   })
 }
 
+async function verifyMediaContainerStyles() {
+  const outputFiles = await listFiles(outputRoot)
+  const outputByPath = new Map(outputFiles.map(outputFile => [
+    relative(outputRoot, outputFile).replaceAll('\\', '/'),
+    outputFile
+  ]))
+  const entrySources = []
+
+  for (const [outputPath, outputFile] of outputByPath) {
+    if (/^assets\/index\.[^.]+\.js$/u.test(outputPath)) {
+      const source = await readFile(outputFile, 'utf8')
+      if (mediaRouteNames.every(routeName => source.includes(routeName))) {
+        entrySources.push(source)
+      }
+    }
+  }
+
+  if (entrySources.length !== 1) {
+    throw new Error(`Expected one generated entry chunk containing both media routes; found ${entrySources.length}.`)
+  }
+
+  const [entrySource] = entrySources
+  const failures = []
+
+  for (const routeName of mediaRouteNames) {
+    const escapedRouteName = routeName.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+    const routeJavaScript = [...outputByPath.keys()]
+      .filter(outputPath => new RegExp(`^assets/${escapedRouteName}\\.[^.]+\\.js$`, 'u').test(outputPath))
+    const routeStylesheets = [...outputByPath.keys()]
+      .filter(outputPath => new RegExp(`^assets/${escapedRouteName}\\.[^.]+\\.css$`, 'u').test(outputPath))
+
+    if (routeJavaScript.length !== 1 || routeStylesheets.length !== 1) {
+      failures.push(`${routeName}: expected one JavaScript and one stylesheet asset; found ${routeJavaScript.length} and ${routeStylesheets.length}`)
+      continue
+    }
+
+    const [javaScriptPath] = routeJavaScript
+    const [stylesheetPath] = routeStylesheets
+    const javaScriptSource = await readFile(outputByPath.get(javaScriptPath), 'utf8')
+    const stylesheetSource = await readFile(outputByPath.get(stylesheetPath), 'utf8')
+    const scopeIds = new Set(javaScriptSource.match(/data-v-[0-9a-f]+/gu) ?? [])
+    const hasUnscopedContainer = /(?:^|[},])\.sspm-container\{/u.test(stylesheetSource)
+    const hasMatchingScopedContainer = [...scopeIds]
+      .some(scopeId => stylesheetSource.includes(`.sspm-container[${scopeId}]`))
+    const preloadStart = entrySource.indexOf(javaScriptPath)
+    const preloadContext = preloadStart < 0 ? '' : entrySource.slice(preloadStart, preloadStart + 512)
+
+    if (!hasUnscopedContainer && !hasMatchingScopedContainer) {
+      failures.push(`${routeName}: generated stylesheet has no container selector applicable to its component scope`)
+    }
+    if (!preloadContext.includes(stylesheetPath)) {
+      failures.push(`${routeName}: generated entry does not preload its applicable stylesheet with the media chunk`)
+    }
+  }
+
+  if (failures.length) {
+    throw new Error([
+      'Media loading containers must retain applicable responsive styles after CSS chunk deduplication.',
+      ...failures
+    ].join('\n'))
+  }
+}
+
 async function createOutputManifest() {
   const manifest = new Map()
   const outputFiles = await listFiles(outputRoot)
@@ -144,6 +208,7 @@ let expectedDigest
 
 for (let run = 1; run <= requestedRuns; run += 1) {
   await runBuild()
+  await verifyMediaContainerStyles()
   const manifest = await createOutputManifest()
   const digest = manifestDigest(manifest)
 
