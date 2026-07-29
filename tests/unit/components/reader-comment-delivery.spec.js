@@ -533,6 +533,34 @@ describe('Reader comment delivery through the actual components', () => {
     expect(emitter.emit).toHaveBeenLastCalledWith('auth-logged-out')
   })
 
+  it('connects the actual Reader flush to the actual logout handshake', async () => {
+    let release
+    const save = vi.fn(
+      () => new Promise((resolve) => { release = resolve }),
+    )
+    const { emitter, jquery, store } = await mountReader({ save })
+    store.logOut = vi.fn()
+    const UserProfileButton = loadUserProfileButton(() => store)
+    const profile = { emitter }
+    Object.assign(profile, UserProfileButton.data.call(profile))
+    bindMethods(UserProfileButton, profile)
+
+    jquery.getTextarea('input-0').val('Logout edit').trigger('input')
+    const pendingLogout = profile.logOut()
+    await settle()
+
+    expect(save).toHaveBeenCalledOnce()
+    expect(store.logOut).not.toHaveBeenCalled()
+    release(true)
+
+    await expect(pendingLogout).resolves.toBe(true)
+    expect(store.logOut).toHaveBeenCalledOnce()
+    expect(save.mock.calls[0][1]).toEqual({
+      ownerId: 'owner-a',
+      documentId: 'doc-a',
+    })
+  })
+
   it('retains the signed-in owner when pre-logout delivery fails', async () => {
     const store = { uid: 'owner-a', logOut: vi.fn() }
     const emitter = createEmitter()

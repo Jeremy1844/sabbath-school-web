@@ -56,7 +56,7 @@
           <button v-if="video.length" @click="videoOpen = true"><VideoIcon class="hover:fill-gray-400 w-6 h-6 fill-black" /></button>
         </div>
         <PDF v-if="(lesson.lesson.pdfOnly || showPdf) && pdfs" :pdfs="pdfs" :lessonIndex="lesson.lesson.index"></PDF>
-        <Reader ref="reader" v-if="read && !showPdf" :read="read" @mounted="readerMounted" @save-highlights="saveHighlights" @save-comments="saveComments"></Reader>
+        <Reader ref="reader" v-if="read && !showPdf" :read="read" :comment-context="commentContext" :save-comments-handler="saveComments" @mounted="readerMounted" @save-highlights="saveHighlights" @save-comments="saveComments"></Reader>
 
         <Popup :minimizeable="true" :open="audioOpen" @closed="audioOpen = false" @expanded="audioMinimized = false" @minimized="audioMinimized = true">
           <Audio :audio="audio" :target="read ? read.index : null" :minimized="audioMinimized" />
@@ -113,6 +113,15 @@ export default {
     }
   },
   computed: {
+    commentContext: function () {
+      const account = authStore()
+      if (!account.isLoggedIn || !account.uid) return null
+
+      return {
+        ownerId: account.uid.toString(),
+        documentId: this.readIndex,
+      }
+    },
     readIndex: function () {
       let day = this.$route.params.day ? this.$route.params.day.toString() : '01'
       if (/^\d{2}-?/g.test(day)) {
@@ -134,6 +143,18 @@ export default {
     await this.loadLesson()
     await this.loadAudio()
     await this.loadVideo()
+  },
+  beforeRouteLeave(to, from, next) {
+    const pending = this.$refs.reader?.flushPendingComments()
+    if (!pending) {
+      next()
+      return
+    }
+
+    Promise.resolve(pending).then(
+      (saved) => saved === false ? next(false) : next(),
+      () => next(false),
+    )
   },
   methods: {
     slugify: function (dayIndex, readId, title, simple) {
@@ -259,18 +280,31 @@ export default {
         this.$refs.reader.setComments(r.data.comments)
       } catch (e) {}
     },
-    saveComments: async function (commentsArray) {
-      if (!authStore().isLoggedIn) return
+    saveComments: async function (commentsArray, capturedContext) {
+      const account = authStore()
+      const context = capturedContext ?? {
+        ownerId: account.uid?.toString(),
+        documentId: this.readIndex,
+      }
+      if (
+        !account.isLoggedIn ||
+        !context.ownerId ||
+        account.uid?.toString() !== context.ownerId
+      ) return false
+
       try {
         const comments = Object.keys(commentsArray).map(key => ({
           comment: commentsArray[key],
           elementId: key
         }));
         await this.$apiAuth.post(`/comments`, {
-          readIndex: this.readIndex,
+          readIndex: context.documentId,
           comments: comments
         })
-      } catch (e) {}
+        return true
+      } catch (e) {
+        return false
+      }
     },
     readerMounted: async function () {
       await this.loadComments()

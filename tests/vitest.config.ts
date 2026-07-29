@@ -12,6 +12,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: [
+        'src/components/Reader/CommentAutosave.js',
         'src/stores/language.js',
         'src/plugins/Theme/ThemeStore.js'
       ],

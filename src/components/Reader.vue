@@ -12,6 +12,7 @@
     </template>
   </div>
   <div class="reader">
+    <p class="sr-only" role="status" aria-live="polite">{{ commentSaveMessage }}</p>
     <div class="ss-wrapper">
       <div :class="{
             'ss-wrapper-andada': readerOptionsStore().font === READER_FONT.ANDADA,
@@ -53,9 +54,10 @@ import BibleVersion from '@/components/Reader/BibleVersion.vue'
 import { READER_THEME, READER_FONT, READER_SIZE, readerOptionsStore } from '@/components/Reader/ReaderOptionsStore'
 import { XCircleIcon } from '@heroicons/vue/24/solid'
 import { authStore } from '@/stores/auth'
+import { createCommentAutosave } from '@/components/Reader/CommentAutosave'
 
 export default {
-  props: ['read'],
+  props: ['read', 'commentContext', 'saveCommentsHandler'],
   emits: ['saveComments', 'saveHighlights', 'mounted'],
   components: { Popup, Bible, BibleVersion, XCircleIcon },
   data () {
@@ -70,7 +72,11 @@ export default {
       x: 0,
       y: 0,
       showContextMenu: false,
-      selectedText: ''
+      selectedText: '',
+      commentAutosave: null,
+      commentAutosaveContext: null,
+      commentSaveState: 'idle',
+      commentSaveMessage: ''
     }
   },
   computed: {
@@ -85,6 +91,22 @@ export default {
         }
       }
       return null
+    }
+  },
+  watch: {
+    commentContext: {
+      deep: true,
+      handler: function (nextContext) {
+        const ownerId = nextContext?.ownerId ?? 'legacy'
+        const documentId = nextContext?.documentId ?? 'legacy'
+        if (
+          this.commentAutosaveContext?.ownerId === ownerId &&
+          this.commentAutosaveContext?.documentId === documentId
+        ) return
+
+        this.commentAutosave?.cancel()
+        this.initializeCommentAutosave()
+      }
     }
   },
   created () {
@@ -183,21 +205,17 @@ export default {
       }
     });
 
-    let timeout = null;
-    let commentsArray = {};
+    this.initializeCommentAutosave()
+    window.addEventListener('pagehide', this.flushPendingComments)
+    document.addEventListener('visibilitychange', this.onVisibilityChange)
+    this.emitter?.on('auth-before-logged-out', this.onBeforeLoggedOut)
+    this.emitter?.on('auth-logged-out', this.onLoggedOut)
 
     $("code").each(function(i){
     let textarea = $("<textarea class='textarea'/>")
     .attr("id", "input-"+i)
-    .on("input propertychange", function() {
-      commentsArray[$(this).attr("id")] = $(this).val();
-      
-      if (timeout !== null) {
-        clearTimeout(timeout);
-      }
-      timeout = setTimeout(function () {
-        self.saveComments(commentsArray);
-      }, 2000);
+    .on("input.reader-comments propertychange.reader-comments", function() {
+      self.commentAutosave?.record($(this).attr("id"), $(this).val())
     });
 
     textarea.css({'height': 'auto', 'overflow-y': 'hidden'}).height(textarea[0].scrollHeight);
@@ -215,6 +233,14 @@ export default {
   },
   beforeUnmount () {
     window.removeEventListener('mouseup', this.onMouseup)
+    window.removeEventListener('pagehide', this.flushPendingComments)
+    document.removeEventListener('visibilitychange', this.onVisibilityChange)
+    this.emitter?.off('auth-before-logged-out', this.onBeforeLoggedOut)
+    this.emitter?.off('auth-logged-out', this.onLoggedOut)
+    $(".textarea").off(".reader-comments")
+    const pending = this.commentAutosave?.dispose() ?? Promise.resolve(true)
+    this.commentAutosave = null
+    return pending
   },
   methods: {
     loadScript: function (url) {
@@ -299,11 +325,69 @@ export default {
       }
     },
 
-    saveComments: function (comment, elementId) {
-      this.$emit('saveComments', comment, elementId)
+    initializeCommentAutosave: function () {
+      const context = this.commentContext?.ownerId && this.commentContext?.documentId
+        ? {
+            ownerId: this.commentContext.ownerId,
+            documentId: this.commentContext.documentId,
+          }
+        : { ownerId: 'legacy', documentId: 'legacy' }
+
+      this.commentAutosaveContext = context
+      this.commentSaveState = 'idle'
+      this.commentSaveMessage = ''
+      this.commentAutosave = createCommentAutosave({
+        context,
+        save: (comments, capturedContext) => this.saveComments(comments, capturedContext),
+        isOwnerCurrent: (ownerId) => (
+          context.ownerId === 'legacy' || this.commentContext?.ownerId === ownerId
+        ),
+        onStatus: this.onCommentSaveStatus,
+      })
+    },
+    saveComments: function (comments, context) {
+      if (typeof this.saveCommentsHandler === 'function') {
+        return this.saveCommentsHandler(comments, context)
+      }
+
+      this.$emit('saveComments', comments)
+      return true
+    },
+    flushPendingComments: function () {
+      return this.commentAutosave?.flush() ?? Promise.resolve(true)
+    },
+    onVisibilityChange: function () {
+      if (document.visibilityState === 'hidden') void this.flushPendingComments()
+    },
+    onBeforeLoggedOut: function (event) {
+      if (
+        event?.ownerId !== this.commentAutosaveContext?.ownerId ||
+        typeof event.waitUntil !== 'function'
+      ) return
+
+      event.waitUntil(this.flushPendingComments())
+    },
+    onLoggedOut: function () {
+      this.commentAutosave?.cancel()
+    },
+    onCommentSaveStatus: function (state) {
+      this.commentSaveState = state
+      if (state === 'error') {
+        this.commentSaveMessage = 'Comments could not be saved. Your edits remain on this page.'
+      } else if (state === 'cancelled') {
+        this.commentSaveMessage = 'Comments were not sent because the signed-in account changed.'
+      } else {
+        this.commentSaveMessage = ''
+      }
     },
     setComments: function (comments) {
-      comments.map(c => $(`#${c.elementId}`).val(c.comment).trigger("input", ["true"]))
+      comments.forEach((comment) => {
+        const textarea = $(`#${comment.elementId}`)
+        if (!textarea.length) return
+        if (this.commentAutosave?.hydrate(comment.elementId, comment.comment) === false) return
+
+        textarea.val(comment.comment)
+      })
     },
     setHighlights: function (highlights) {
       if (!highlights.length) return

@@ -4,6 +4,7 @@ const path = require('path')
 const summaryPath = path.join(__dirname, 'coverage', 'coverage-summary.json')
 const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'))
 const requiredFiles = [
+  path.resolve(__dirname, '..', 'src', 'components', 'Reader', 'CommentAutosave.js'),
   path.resolve(__dirname, '..', 'src', 'stores', 'language.js'),
   path.resolve(__dirname, '..', 'src', 'plugins', 'Theme', 'ThemeStore.js')
 ]

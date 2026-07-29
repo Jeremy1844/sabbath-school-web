@@ -14,7 +14,7 @@
       <MenuItems class="absolute right-0 mt-4 w-32 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
         <div>
           <MenuItem>
-            <button @click="logOut()" class="w-full flex items-center text-left text-gray-500 hover:bg-gray-50 p-2"><PowerIcon class="w-4 h-4 mr-2"></PowerIcon> Log out</button>
+            <button @click="logOut()" :disabled="loggingOut" :aria-busy="loggingOut" class="w-full flex items-center text-left text-gray-500 hover:bg-gray-50 p-2"><PowerIcon class="w-4 h-4 mr-2"></PowerIcon> Log out</button>
           </MenuItem>
         </div>
       </MenuItems>
@@ -32,10 +32,35 @@ export default {
     displayName: String
   },
   components: { PowerIcon, UserIcon, Menu, MenuButton, MenuItems, MenuItem },
+  data () {
+    return {
+      loggingOut: false
+    }
+  },
   methods: {
-    logOut: function () {
-      authStore().logOut()
-      this.emitter.emit('auth-logged-out')
+    logOut: async function () {
+      if (this.loggingOut) return false
+
+      const account = authStore()
+      const pending = []
+      this.loggingOut = true
+      try {
+        this.emitter.emit('auth-before-logged-out', {
+          ownerId: account.uid?.toString(),
+          waitUntil: (promise) => {
+            pending.push(Promise.resolve(promise).catch(() => false))
+          },
+        })
+
+        const results = await Promise.all(pending)
+        if (results.some((saved) => saved === false)) return false
+
+        account.logOut()
+        this.emitter.emit('auth-logged-out')
+        return true
+      } finally {
+        this.loggingOut = false
+      }
     }
   }
 }
