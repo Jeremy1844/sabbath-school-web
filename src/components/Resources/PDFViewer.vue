@@ -27,6 +27,7 @@ export default {
       instances: {},
       annotations: {},
       eventListeners: {},
+      annotationSaveRevisions: {},
       defaultIndex: -1,
       selectedIndex: 0,
     }
@@ -113,9 +114,10 @@ export default {
       }
     },
 
-    async onAnnotationsChange (pdfId) {
+    async onAnnotationsChange (pdfId, saveRevision) {
       if (!authStore().isLoggedIn || !this.document) return
       let data = await this.instances[pdfId].exportInstantJSON()
+      if (saveRevision !== undefined && saveRevision !== this.annotationSaveRevisions[pdfId]) return
       let annotations = []
       if (data && data.annotations) {
         data.annotations.forEach((a) => {
@@ -172,7 +174,9 @@ export default {
       this.instances[pdf.id] = await PSPDFKit.load(config)
 
       this.eventListeners[pdf.id] = () => {
-        this.onAnnotationsChange(pdf.id)
+        const saveRevision = (this.annotationSaveRevisions[pdf.id] || 0) + 1
+        this.annotationSaveRevisions[pdf.id] = saveRevision
+        this.onAnnotationsChange(pdf.id, saveRevision)
       }
 
       await this.instances[pdf.id].addEventListener("annotations.willSave", this.eventListeners[pdf.id]);
