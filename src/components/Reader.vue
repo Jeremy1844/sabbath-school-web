@@ -53,6 +53,7 @@ import BibleVersion from '@/components/Reader/BibleVersion.vue'
 import { READER_THEME, READER_FONT, READER_SIZE, readerOptionsStore } from '@/components/Reader/ReaderOptionsStore'
 import { XCircleIcon } from '@heroicons/vue/24/solid'
 import { authStore } from '@/stores/auth'
+import { restoreHighlightsSafely } from '@/components/Reader/highlightRestore'
 
 export default {
   props: ['read'],
@@ -305,37 +306,48 @@ export default {
     setComments: function (comments) {
       comments.map(c => $(`#${c.elementId}`).val(c.comment).trigger("input", ["true"]))
     },
-    setHighlights: function (highlights) {
-      if (!highlights.length) return
-      try {
-        window.highlighter.removeAllHighlights();
+    createHighlightValidationHighlighter: function () {
+      const validationDocument = window.document.implementation.createHTMLDocument('')
+      validationDocument.body.innerHTML = window.document.body.innerHTML
 
-        const highLighParts = highlights.split('|');
-        const module = highLighParts[0];
+      const validationHighlighter = window.rangy.createHighlighter(validationDocument)
+      Object.keys(window.highlighter.classAppliers).forEach((className) => {
+        validationHighlighter.addClassApplier(window.highlighter.classAppliers[className])
+      })
 
-        if (module && module === 'type:textContent') {
-          const highlightContainerOffset = window.getHighlighterRangeOffset();
-          let ranges = highLighParts.filter((part, index) => index > 0);
-          if (ranges && ranges.filter((x) => x).length > 0) {
-            ranges = ranges.map((range) => {
-              const rangeParts = range.split('$');
-              rangeParts[0] = (
-                  parseInt(rangeParts[0], 10) + highlightContainerOffset
-              ).toString();
-              rangeParts[1] = (
-                  parseInt(rangeParts[1], 10) + highlightContainerOffset
-              ).toString();
-              return rangeParts.join('$');
-            });
-
-            highlights = 'type:textContent|' + ranges.join('|');
-          }
-        }
-
-        window.highlighter.deserialize(highlights);
-      } catch(err){
-        console.error(err)
+      return validationHighlighter
+    },
+    restoreHighlightSnapshot: function (serializedHighlights) {
+      const currentHighlighter = window.highlighter
+      const readerContent = this.$refs.readerContent
+      if (!currentHighlighter || !readerContent) {
+        throw new Error('Highlight recovery state is unavailable')
       }
+
+      Object.keys(currentHighlighter.classAppliers).forEach((className) => {
+        const readerRange = window.rangy.createRange(window.document)
+        readerRange.selectNodeContents(readerContent)
+        currentHighlighter.classAppliers[className].undoToRange(readerRange)
+      })
+
+      const recoveredHighlighter = window.rangy.createHighlighter(window.document)
+      Object.keys(currentHighlighter.classAppliers).forEach((className) => {
+        recoveredHighlighter.addClassApplier(currentHighlighter.classAppliers[className])
+      })
+      recoveredHighlighter.deserialize(serializedHighlights)
+      window.highlighter = recoveredHighlighter
+    },
+    setHighlights: function (highlights) {
+      if (typeof highlights !== 'string' || !highlights.length) return false
+
+      return restoreHighlightsSafely({
+        serializedHighlights: highlights,
+        containerOffset: window.getHighlighterRangeOffset(),
+        liveHighlighter: window.highlighter,
+        createValidationHighlighter: () => this.createHighlightValidationHighlighter(),
+        restoreLastKnownGood: (snapshot) => this.restoreHighlightSnapshot(snapshot),
+        onFailure: (phase) => console.error(`Unable to restore highlights safely (${phase})`)
+      })
     }
   }
 }
