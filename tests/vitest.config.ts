@@ -13,7 +13,8 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/stores/language.js',
-        'src/plugins/Theme/ThemeStore.js'
+        'src/plugins/Theme/ThemeStore.js',
+        'src/components/Resources/Blocks/headingLevel.js'
       ],
       reportsDirectory: 'tests/coverage',
       reporter: ['text', 'json-summary', 'lcov'],
