@@ -13,6 +13,7 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/stores/language.js',
+        'src/plugins/DocumentLocale/index.js',
         'src/plugins/Theme/ThemeStore.js'
       ],
       reportsDirectory: 'tests/coverage',
@@ -28,7 +29,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('../src', import.meta.url)),
-      pinia: fileURLToPath(new URL('./node_modules/pinia/dist/pinia.mjs', import.meta.url))
+      pinia: fileURLToPath(new URL('./node_modules/pinia/dist/pinia.mjs', import.meta.url)),
+      vue: fileURLToPath(new URL('./node_modules/vue/dist/vue.runtime.esm-bundler.js', import.meta.url))
     }
   }
 })
