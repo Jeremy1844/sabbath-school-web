@@ -29,7 +29,10 @@ test("repository declares the exact supported Node and Yarn toolchain", () => {
 
 test("deployment selects an immutable runner and exact Node release", () => {
   assert.match(workflow, /runs-on:\s*ubuntu-24\.04/)
-  assert.match(workflow, /uses:\s*actions\/setup-node@v4/)
+  assert.match(
+    workflow,
+    /uses:\s*actions\/setup-node@820762786026740c76f36085b0efc47a31fe5020/,
+  )
   assert.match(workflow, /node-version:\s*['"]?24\.18\.0['"]?/)
   assert.doesNotMatch(workflow, /check-latest:/)
 })
@@ -70,6 +73,12 @@ test("the test foundation uses the supported production toolchain", () => {
   )
   assert.equal(
     (testWorkflow.match(/node-version:\s*24\.18\.0/g) || []).length,
+    2,
+  )
+  assert.equal(
+    (testWorkflow.match(
+      /uses:\s*actions\/setup-node@820762786026740c76f36085b0efc47a31fe5020/g,
+    ) || []).length,
     2,
   )
   assert.doesNotMatch(testWorkflow, /ubuntu-latest/)

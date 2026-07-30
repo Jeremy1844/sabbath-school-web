@@ -4,16 +4,23 @@ on:
     branches:
       - master
       - stage
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    if: github.repository == 'Adventech/sabbath-school-web'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v2
-      - name: Extract branch name
-        shell: bash
-        run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
-        id: extract_branch
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '24.18.0'
           cache: 'yarn'
@@ -24,32 +31,49 @@ jobs:
           corepack enable
           test "$(node --version)" = "v24.18.0"
           test "$(yarn --version)" = "1.22.22"
-      - name: Test deployment policy
+      - name: Verify workflow security policy
+        run: node tests/workflow-security-policy.test.cjs
+      - name: Test deployment toolchain policy
         run: node --test tests/web-toolchain-policy.test.cjs
       - name: Install dependencies
         run: yarn install --frozen-lockfile --non-interactive
       - name: Verify dependency manifests
         run: git diff --exit-code -- package.json yarn.lock
-      - name: Build
-        run: yarn build `[[ "${{ steps.extract_branch.outputs.branch }}" = "stage" ]] && echo '--mode stage'`
-      - name: Deploy
-        run: aws s3 cp dist/ s3://sabbath-school`[[ "${{ steps.extract_branch.outputs.branch }}" = "stage" ]] && echo '-stage'`.adventech.io --acl "public-read" --region us-east-1 --no-progress --recursive
+      - name: Build stage
+        if: github.ref == 'refs/heads/stage'
+        run: yarn build --mode stage
+      - name: Build production
+        if: github.ref == 'refs/heads/master'
+        run: yarn build
+      - name: Deploy stage
+        if: github.ref == 'refs/heads/stage'
+        run: aws s3 cp dist/ s3://sabbath-school-stage.adventech.io --acl "public-read" --region us-east-1 --no-progress --recursive
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      - name: Invalidation
+      - name: Deploy production
+        if: github.ref == 'refs/heads/master'
+        run: aws s3 cp dist/ s3://sabbath-school.adventech.io --acl "public-read" --region us-east-1 --no-progress --recursive
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - name: Invalidate stage distributions
         if: github.ref == 'refs/heads/stage'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SSPM_DISTRIBUTION_ID: ${{ secrets.SSPM_CLOUDFRONT_DISTRIBUTION_ID_STAGE }}
+          AIJ_DISTRIBUTION_ID: ${{ secrets.AIJ_CLOUDFRONT_DISTRIBUTION_ID_STAGE }}
         run: |
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.SSPM_CLOUDFRONT_DISTRIBUTION_ID_STAGE }} --paths "/*" | > /dev/null
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.AIJ_CLOUDFRONT_DISTRIBUTION_ID_STAGE }} --paths "/*" | > /dev/null
-      - name: Invalidation
+          aws cloudfront create-invalidation --distribution-id "$SSPM_DISTRIBUTION_ID" --paths "/*" > /dev/null
+          aws cloudfront create-invalidation --distribution-id "$AIJ_DISTRIBUTION_ID" --paths "/*" > /dev/null
+      - name: Invalidate production distributions
         if: github.ref == 'refs/heads/master'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          SSPM_DISTRIBUTION_ID: ${{ secrets.SSPM_CLOUDFRONT_DISTRIBUTION_ID }}
+          AIJ_DISTRIBUTION_ID: ${{ secrets.AIJ_CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.SSPM_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*" | > /dev/null
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.AIJ_CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*" | > /dev/null
+          aws cloudfront create-invalidation --distribution-id "$SSPM_DISTRIBUTION_ID" --paths "/*" > /dev/null
+          aws cloudfront create-invalidation --distribution-id "$AIJ_DISTRIBUTION_ID" --paths "/*" > /dev/null
