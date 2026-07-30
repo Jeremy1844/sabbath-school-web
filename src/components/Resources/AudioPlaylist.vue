@@ -1,5 +1,5 @@
 <template>
-  <h3 :class="{'text-3xl mb-6': !minimized, 'text-xl mb-2': minimized}" class="font-bold">Audio</h3>
+  <h2 :class="{'text-3xl mb-6': !minimized, 'text-xl mb-2': minimized}" class="font-bold">Audio</h2>
   <audio class="ss-audio w-9/12" controls></audio>
 
   <ul v-if="!minimized" class="flex flex-col mt-4">

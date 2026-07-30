@@ -1,5 +1,6 @@
 <template>
   <div class="flex gap-3 flex-col py-5">
+    <h2 v-if="segment.title" class="sr-only">{{ segment.title }}</h2>
 
     <div class="flex justify-between items-center">
       <div class="px-5">

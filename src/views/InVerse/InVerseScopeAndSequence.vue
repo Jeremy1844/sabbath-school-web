@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-5 lg:gap-10 my-5 lg:my-10">
     <div class="sspm-container flex flex-col gap-10">
       <div class="flex flex-col gap-3">
-        <p class="text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold text-sspm-accent-800">Scope and Sequence</p>
+        <h2 class="m-0 text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold text-sspm-accent-800">Scope and Sequence</h2>
         <p class="text-center sm:text-left text-black/70">InVerse is studying the core themes of the Bible and relevant topics for today. We hope that the upcoming topics will
           strengthen people’s faith and help them be better grounded in the Word.</p>
         <p class="text-center sm:text-left text-black/70">Please remember that the information regarding future topics is not final and is subject to change. Also, please note that

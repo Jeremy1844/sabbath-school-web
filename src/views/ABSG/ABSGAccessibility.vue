@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-5 lg:gap-10 my-5 lg:my-10">
     <div class="sspm-container flex flex-col gap-10">
       <div class="flex flex-col gap-3">
-        <p class="text-center sm:text-left lg:max-w-[64%] xl:max-w-[70%] leading-tight text-3xl font-bold text-sspm-accent-800">Adult Bible Study Guide Accessibility</p>
+        <h2 class="m-0 text-center sm:text-left lg:max-w-[64%] xl:max-w-[70%] leading-tight text-3xl font-bold text-sspm-accent-800">Adult Bible Study Guide Accessibility</h2>
         <p class="text-center sm:text-left text-black/70">The Sabbath School and Personal Ministries department seeks to make our Bible study
           resources accessible to all people. For those who have vision or hearing impairment we
           hope the resources on this page can be a benefit to you.</p>

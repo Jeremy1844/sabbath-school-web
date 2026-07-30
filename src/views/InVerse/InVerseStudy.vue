@@ -5,7 +5,7 @@
         <div
             class="rounded-xl pt-12 p-4 lg:pt-52 w-full text-center md:text-left p-8 bg-gradient-to-r from-black/60 lg:from-black/40 to-black/10 lg:to-transparent w-full rounded-b-xl text-white flex flex-col items-start gap-2">
           <p class="text-center lg:text-left w-full">This Week Study Guide</p>
-          <p class="text-center lg:text-left w-full text-3xl font-bold">{{ document.title}}</p>
+          <h2 class="m-0 text-center lg:text-left w-full text-3xl font-bold">{{ document.title}}</h2>
           <div class="mx-auto lg:mx-0">
             <div class="text-xs px-3 py-2 backdrop-blur-md rounded-full flex flex-col lg:flex-row gap-2">
               <span>{{ resource.title }}</span>
@@ -23,7 +23,7 @@
     <div class="sspm-container">
       <div class="rounded-xl h-20 bg-black relative mt-10 flex items-center text-white justify-between pl-24 md:pl-44 pr-4">
         <img class="absolute -top-2 md:-top-10 w-28 md:w-40 -left-4 md:left-2" src="/assets/img/sspm-inverse-watch-this-week.png" />
-        <p class="text-xs md:text-lg uppercase font-bold">Watch this week on YouTube</p>
+        <h3 class="m-0 text-xs md:text-lg uppercase font-bold">Watch this week on YouTube</h3>
         <div class="shrink-0">
           <a class="rounded-full px-5 py-3 bg-white text-black" href="https://www.youtube.com/@inVerseBible" target="_blank">Watch Now</a>
         </div>
@@ -32,7 +32,7 @@
 
     <div class="sspm-container">
       <div class="bg-gray-100 p-10 flex flex-col gap-10 rounded-xl border border-gray-200 border-2">
-        <p class="text-center text-3xl text-sspm-accent-800 font-bold">InVerse Bible Study Guides</p>
+        <h2 class="m-0 text-center text-3xl text-sspm-accent-800 font-bold">InVerse Bible Study Guides</h2>
         <div v-if="feed && feed.resources && feed.resources.length > 0" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-12 items-stretch items-center">
           <router-link :to="
             $route.params.type === 'teach' ? {name: 'document', params: { resourceLanguage: 'en', resourceName: r.name, documentName: this.document ? this.document.name : '01', segmentName: 'teacher-comments' }} : {name: 'publication', params: { resourceLanguage: 'en', resourceName: r.name }}

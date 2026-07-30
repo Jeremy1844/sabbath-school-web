@@ -4,6 +4,7 @@ import { useLanguageStore } from '@/stores/language'
 import { RouterView } from 'vue-router'
 import InVerseHeader from '@/components/InVerse/InVerseHeader.vue'
 import InVerseFooter from '@/components/InVerse/InVerseFooter.vue'
+import RouteHeading from '@/components/RouteHeading.vue'
 
 let dir = ref('auto')
 
@@ -30,6 +31,7 @@ onMounted(() => {
 
 <template>
   <InVerseHeader :key="$route.fullPath" />
+  <RouteHeading />
   <RouterView :key="$route.fullPath" />
   <InVerseFooter />
 </template>

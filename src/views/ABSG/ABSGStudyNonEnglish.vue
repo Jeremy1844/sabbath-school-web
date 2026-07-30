@@ -4,7 +4,7 @@
     <template v-for="feed in feeds.groups">
 
       <div class="sspm-container">
-        <p class="text-center text-3xl text-sspm-accent-800 font-bold">{{ feed.title }}</p>
+        <h2 class="m-0 text-center text-3xl text-sspm-accent-800 font-bold">{{ feed.title }}</h2>
       </div>
 
       <div class="sspm-container">

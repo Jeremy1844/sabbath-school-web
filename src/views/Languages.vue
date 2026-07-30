@@ -26,6 +26,7 @@
 
 <script>
 import { ChevronLeftIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import { useTitle } from '@vueuse/core'
 import { useLanguageStore } from '@/stores/language'
 
 export default {
@@ -499,6 +500,9 @@ export default {
     },
   },
   async mounted() {
+    const title = useTitle()
+    title.value = 'Languages - Sabbath School'
+
     // TODO: fetch API languages, given it has native language value
     // const languages = await this.$api.get('/languages/index.json')
     // this.languages = languages.data

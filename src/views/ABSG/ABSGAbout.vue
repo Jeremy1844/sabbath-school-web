@@ -3,13 +3,13 @@
     <div class="sspm-container flex flex-col gap-10">
       <div class="flex flex-col gap-3">
         <p class="text-center sm:text-left text-sspm-accent-600">About us</p>
-        <p class="text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold">Deepening Faith Through the Study of God’s Word</p>
+        <h2 class="m-0 text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold">Deepening Faith Through the Study of God’s Word</h2>
         <p class="text-center sm:text-left text-black/70">The Adult Bible Study Guide (ABSG) is the official Sabbath School Bible study resource for adults in the Seventh-day Adventist Church. Designed to nurture spiritual growth and biblical understanding, ABSG offers in-depth, theologically sound lessons that connect Scripture to everyday life.</p>
       </div>
 
       <div class="bg-gray-100 rounded-xl flex flex-col gap-10 p-10">
         <div class="mx-auto">
-          <p class="text-2xl font-bold text-center">Editorial Team</p>
+        <h3 class="m-0 text-2xl font-bold text-center">Editorial Team</h3>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-20">

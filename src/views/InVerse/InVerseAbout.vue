@@ -3,7 +3,7 @@
     <div class="sspm-container flex flex-col gap-10">
       <div class="flex flex-col gap-3">
         <p class="text-center sm:text-left text-sspm-accent-1000">About us</p>
-        <p class="text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold">A Bible Study Movement for the Thinking Believer</p>
+        <h2 class="m-0 text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold">A Bible Study Movement for the Thinking Believer</h2>
         <div class="flex flex-col gap-6">
           <p class="text-center sm:text-left text-black/60">inVerse is a Bible study guide for university students, young adults, working professions, and young parents (ages 18–35+). Published by the Seventh-day Adventist Church®, two of the four quarters correlate with the same study topics as the Adult Bible Study Guide, while the two remaining topics specifically address young adult issues.</p>
           <p class="text-center sm:text-left text-black/60">The young adult Sabbath School guide began in 1978 when a Union College student in Nebraska‚ United States realized that there was a Seventh-day Adventist Bible study guide for every age level except his. That realization began a series of events that led to the development of CQ (Collegiate Quarterly)‚ which was initially published in the first quarter of 1979.</p>
@@ -15,7 +15,7 @@
 
       <div class="bg-gray-100 rounded-xl flex flex-col gap-10 p-10">
         <div class="mx-auto">
-          <p class="text-2xl font-bold text-center">Editorial Team</p>
+        <h3 class="m-0 text-2xl font-bold text-center">Editorial Team</h3>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-20">

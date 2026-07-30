@@ -16,7 +16,7 @@
 
       <div class="flex-grow flex flex-col gap-2">
         <div class="w-full flex flex-col gap-2">
-          <p :class="['resource-item-title', resourceTitleTextStyle.class, {'resource-item-title-plain': !resource.markdownTitle }]" :style="resourceTitleTextStyle.style" v-html="title"></p>
+          <h2 :class="['m-0', 'resource-item-title', resourceTitleTextStyle.class, {'resource-item-title-plain': !resource.markdownTitle }]" :style="resourceTitleTextStyle.style" v-html="title"></h2>
           <p v-if="resource.description" :class="['resource-item-description', resourceDescriptionTextStyle.class]" :style="resourceDescriptionTextStyle.style" v-html="description"></p>
         </div>
         <TableOfContents :resource="resource" :progress="progress" />
@@ -65,7 +65,7 @@ export default {
 
     title () {
       return this.resource.markdownTitle ?
-          ResourceTitleTextStyle.getRenderedInlineText(this.resource.markdownTitle) :
+          ResourceTitleTextStyle.getRenderedHeadingText(this.resource.markdownTitle) :
           this.resource.title
     },
 

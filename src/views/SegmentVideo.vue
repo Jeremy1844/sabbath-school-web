@@ -11,7 +11,7 @@
         </video-player>
 
         <div class="flex flex-col gap-1">
-          <p class="text-2xl font-bold">{{ currentVideo.title || segment.title }}</p>
+          <h2 class="m-0 text-2xl font-bold">{{ currentVideo.title || segment.title }}</h2>
           <p v-if="currentVideo.artist" class="text-lg text-gray-500">{{ currentVideo.artist }}</p>
           <p v-if="segment.subtitle" class="text-lg text-gray-500">{{ segment.subtitle }}</p>
         </div>

@@ -6,7 +6,7 @@
         <div class="w-full text-center md:text-left p-8 bg-gradient-to-b from-transparent to-black/70 w-full rounded-b-xl text-white flex flex-col items-start gap-10">
           <div class="w-full flex flex-col gap-4">
             <p class="text-white">This Week's Lesson:</p>
-            <p class="w-full text-3xl lg:max-w-[53.3%] xl:max-w-[33.3%] leading-tight tracking-tight font-black">{{ currentDocument.title }}</p>
+            <h2 class="m-0 w-full text-3xl lg:max-w-[53.3%] xl:max-w-[33.3%] leading-tight tracking-tight font-black">{{ currentDocument.title }}</h2>
             <p class="text-white">{{DayJS(currentDocument.startDate, 'DD/MM/YYYY').format('MMMM DD')}} - {{DayJS(currentDocument.endDate, 'DD/MM/YYYY').format('MMMM DD')}}</p>
           </div>
 
@@ -23,7 +23,7 @@
       <div class="flex flex-col gap-10 sspm-container">
         <div class="flex flex-col gap-3">
           <p class="text-sspm-accent-600 font-bold">This Week's</p>
-          <p class="text-3xl font-bold">Teacher Helps</p>
+            <h3 class="m-0 text-3xl font-bold">Teacher Helps</h3>
           <div class="flex justify-between gap-10">
             <p class="text-black/80">Prepare to lead your Sabbath School class using excellent resources and media that will equip you to teach the Bible with clarity.</p>
           </div>
@@ -60,7 +60,7 @@
     <div class="sspm-container flex flex-col gap-10 py-5">
       <div class="text-center lg:max-w-[36.3%] m-auto">
         <p class="text-sspm-accent-600 font-bold">This Week's</p>
-        <p class="text-3xl font-bold">Media</p>
+            <h3 class="m-0 text-3xl font-bold">Media</h3>
         <p class="text-black/50">Deepen your understanding of God’s Word with the current Sabbath School lesson, designed for personal study and group discussion.</p>
       </div>
 
@@ -69,7 +69,7 @@
           <div class="w-full flex flex-col gap-4">
             <div>
               <p class="text-sspm-accent-600 font-bold">This Week's lesson on audio</p>
-              <p class="text-xl font-bold">{{ currentDocument.title }}</p>
+              <h4 class="m-0 text-xl font-bold">{{ currentDocument.title }}</h4>
             </div>
             <div class="flex flex-col">
               <div class="bg-sspm-accent-800 rounded-t-xl text-white p-3 lg:p-6">
@@ -88,7 +88,7 @@
         </div>
         <div class="px-10 py-10 lg:py-24 rounded-b-xl lg:rounded-b-none lg:rounded-r-xl bg-gray-100 flex flex-col items-center flex-1 gap-5">
           <div class="flex w-full justify-between">
-            <p class="font-bold text-lg">Related Playlist</p>
+              <h4 class="m-0 font-bold text-lg">Related Playlist</h4>
             <ABSGLearnMore class="shrink-0" :to="'/'"></ABSGLearnMore>
           </div>
 
@@ -106,7 +106,7 @@
       <div class="bg-sspm-accent-900 p-4 lg:p-10 rounded-xl flex flex-col gap-12">
         <div class="text-center m-auto flex flex-col gap-5">
           <p class="text-sspm-accent-600 font-bold">Videos on this week's lesson</p>
-          <p class="text-white text-2xl font-bold leading-tight">{{ currentDocument.title }}</p>
+          <h4 class="m-0 text-white text-2xl font-bold leading-tight">{{ currentDocument.title }}</h4>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-10 items-stretch items-center justify-center">

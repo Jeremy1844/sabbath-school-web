@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-5 lg:gap-10 my-5 lg:my-10">
     <div class="sspm-container">
-      <p class="text-center text-3xl text-sspm-accent-800 font-bold">{{ teach ?? resourceType }}</p>
+      <h2 class="m-0 text-center text-3xl text-sspm-accent-800 font-bold">{{ teach ?? resourceType }}</h2>
       <p v-if="teach" class="text-black/80">Deepen your understanding of God’s Word with the current Sabbath School lesson, designed for personal study and group discussion.</p>
     </div>
 

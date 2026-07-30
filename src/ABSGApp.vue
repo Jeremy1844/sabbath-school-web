@@ -4,6 +4,7 @@ import { useLanguageStore } from '@/stores/language'
 import { RouterView } from 'vue-router'
 import ABSGHeader from '@/components/ABSG/ABSGHeader.vue'
 import ABSGFooter from '@/components/ABSG/ABSGFooter.vue'
+import RouteHeading from '@/components/RouteHeading.vue'
 
 let dir = ref('auto')
 
@@ -30,6 +31,7 @@ onMounted(() => {
 
 <template>
   <ABSGHeader :key="$route.fullPath" />
+  <RouteHeading />
   <RouterView :key="$route.fullPath" />
   <ABSGFooter />
 </template>

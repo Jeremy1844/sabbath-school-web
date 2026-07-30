@@ -8,6 +8,7 @@
 </template>
 
 <script>
+import { useTitle } from '@vueuse/core'
 import { authStore } from '@/stores/auth'
 import Feed from '../components/Resources/Feed.vue'
 import LoadingList from '@/components/Shimmer/LoadingList.vue'
@@ -35,6 +36,9 @@ export default {
     }
   },
   async mounted () {
+    const title = useTitle()
+    title.value = 'Resources - Sabbath School'
+
     const resourceType = this.$route.params.resourceType
     // await this.getRecent()
     await this.getResources(resourceType)

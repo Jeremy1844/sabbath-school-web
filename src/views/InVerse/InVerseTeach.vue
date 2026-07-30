@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-5 lg:gap-10 py-5 lg:py-10 bg-gray-100">
     <div class="sspm-container flex flex-col gap-10">
       <div class="flex flex-col gap-3">
-        <p class="text-center text-sspm-accent-1000 sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold">For inVerse Teachers</p>
+        <h2 class="m-0 text-center text-sspm-accent-1000 sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold">For inVerse Teachers</h2>
         <div class="flex flex-col gap-6">
           <p class="text-center sm:text-left text-black/60">Teaching young adult Sabbath School or leading a young adult Bible study group is an exciting adventure. Discipling young adults includes diving deep into the Bible to find answers to life’s complex questions. Consider the following resources and basic tips to help you be more prepared to lead your class.</p>
         </div>
@@ -10,7 +10,7 @@
 
       <div class="flex flex-col gap-4">
         <img class="rounded-xl aspect-[16/9] object-cover mb-5" src="/assets/img/sspm-inverse-teach-hero.png" />
-        <p class="text-sspm-accent-1000 font-semibold text-xl">Teacher Resources:</p>
+          <h3 class="m-0 text-sspm-accent-1000 font-semibold text-xl">Teacher Resources:</h3>
         <p class="text-black/60">InVerse produces two weekly resources to help teachers lead their Sabbath School or Bible study group. Whether a new Bible instructor or an experienced one, these resources can help you prepare excellent lessons for your group.</p>
 
         <div class="sspm-inverse-teach-list">
@@ -25,7 +25,7 @@
 
         <img class="rounded-xl aspect-[16/9] object-cover my-5" src="/assets/img/sspm-inverse-teach-helps.png" />
 
-        <p class="text-sspm-accent-1000 font-semibold text-xl">Basic Teacher Tips:</p>
+          <h3 class="m-0 text-sspm-accent-1000 font-semibold text-xl">Basic Teacher Tips:</h3>
 
         <p class="text-black/60">
           Sabbath School can be an amazing experience that young adults look forward to and enjoy. It doesn’t have to be complex or fancy. There’s something very attractive about simplicity and authenticity. Here are a few suggestions that may bring a fresh experience into your Sabbath School.

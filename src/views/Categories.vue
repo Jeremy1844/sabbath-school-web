@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { useTitle } from '@vueuse/core'
 import CategoryItem from '../components/Resources/CategoryItem.vue'
 export default {
   components: { CategoryItem },
@@ -20,6 +21,8 @@ export default {
     }
   },
   async mounted () {
+    const title = useTitle()
+    title.value = 'Categories - Sabbath School'
     await this.getCategories()
   },
 }

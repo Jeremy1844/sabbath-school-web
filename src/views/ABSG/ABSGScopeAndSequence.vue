@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-5 lg:gap-10 my-5 lg:my-10">
     <div class="sspm-container flex flex-col gap-10">
       <div class="flex flex-col gap-3">
-        <p class="text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold text-sspm-accent-800">Scope and Sequence</p>
+        <h2 class="m-0 text-center sm:text-left lg:max-w-[64%] xl:max-w-[44%] leading-tight text-3xl font-bold text-sspm-accent-800">Scope and Sequence</h2>
         <p class="text-center sm:text-left text-black/70">Please remember that the information regarding future topics is not final and is subject to change.</p>
         <p class="text-center sm:text-left text-black/70">Also, please note that the following information reflects only the topic that will be studied for each quarter and not the title of the Bible study guide itself.</p>
       </div>

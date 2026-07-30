@@ -3,7 +3,7 @@
     <div class="sspm-container flex flex-col gap-10">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
         <div class="flex flex-col gap-4">
-          <p class="text-2xl font-bold">Contact us</p>
+          <h2 class="m-0 text-2xl font-bold">Contact us</h2>
           <p class="">We welcome your feedback and will do our best to respond to your specific needs in a timely way.</p>
           <p class="">To reach us by email please complete the form below.</p>
 

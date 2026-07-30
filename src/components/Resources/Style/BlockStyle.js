@@ -87,5 +87,10 @@ export const BlockStyle = {
     getRenderedInlineText: function (text, blockData, userData, contextData) {
         const renderer = StyledRenderer(this.template, blockData, userData, contextData)
         return marked.parse(text, { renderer })
+    },
+
+    getRenderedHeadingText: function (text) {
+        const renderer = StyledRenderer(this.template)
+        return marked.parseInline(text, { renderer })
     }
 }

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="feed-group">{{ feedGroup.title }}</div>
+    <h2 class="feed-group">{{ feedGroup.title }}</h2>
     <div v-if="feedGroup.scope === 'resource'"
          :class="{
             'flex-row gap-x-6 gap-y-10': feedGroup.direction === 'horizontal',

@@ -3,6 +3,7 @@ import { ref, watch, computed, onMounted } from 'vue'
 import { useLanguageStore } from '@/stores/language'
 import { RouterView } from 'vue-router'
 import Header from '@/components/Header.vue'
+import RouteHeading from '@/components/RouteHeading.vue'
 import HeaderAIJBabies from '@/components/HeaderAIJBabies.vue'
 import FooterAIJBabies from '@/components/FooterAIJBabies.vue'
 import HeaderAIJBeginner from '@/components/HeaderAIJBeginner.vue'
@@ -69,6 +70,7 @@ directionCalc()
       <Header v-else />
     </div>
     <div class="container pt-5 mx-auto px-5 lg:px-24">
+      <RouteHeading />
       <RouterView :key="$route.fullPath" />
     </div>
     <FooterAIJBabies  v-if="isAIJBabies" />

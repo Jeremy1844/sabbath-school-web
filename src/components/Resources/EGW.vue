@@ -1,5 +1,6 @@
 <template>
   <div class="flex flex-col gap-3 p-4">
+    <h2 v-if="reference" class="sr-only">{{ reference }}</h2>
     <Block v-for="block in egwBlocks" :block="block" :key="`egw_block_${block.id}`" :ignoreStyles="true"></Block>
   </div>
 </template>

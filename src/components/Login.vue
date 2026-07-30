@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3 class="text-3xl font-bold mb-6">Log in</h3>
+    <h2 class="text-3xl font-bold mb-6">Log in</h2>
     <div class="w-full flex flex-col items-center">
       <button class="w-52 max-w-52 mb-3" ref="googleLoginBtn"></button>
     </div>

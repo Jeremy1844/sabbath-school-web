@@ -1,5 +1,5 @@
 <template>
-  <h3 class="text-3xl font-bold mb-6">Video</h3>
+  <h2 class="text-3xl font-bold mb-6">Video</h2>
   <div>
     <div class="mb-4 min-h-96 relative">
       <video class="min-h-96 ss-video" playsinline controls></video>

@@ -34,6 +34,11 @@ export const ResourceTitleTextStyle = {
     getRenderedInlineText: function (text) {
         const renderer = StyledRenderer(this.template)
         return marked.parse(text, { renderer })
+    },
+
+    getRenderedHeadingText: function (text) {
+        const renderer = StyledRenderer(this.template)
+        return marked.parseInline(text, { renderer })
     }
 }
 

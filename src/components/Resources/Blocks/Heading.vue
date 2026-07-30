@@ -1,15 +1,28 @@
 <template>
-  <p :class="`select-none resource-block-heading resource-block-heading-${block.depth}`" v-html="headingText"></p>
+  <component
+      :is="headingTag"
+      :class="`mt-4 mb-0 select-none resource-block-heading resource-block-heading-${headingDepth}`"
+      v-html="headingText">
+  </component>
 </template>
 
 <script>
 import { BlockStyle } from "../Style/BlockStyle"
+import { headingTagForDepth, normalizeHeadingDepth } from './headingLevel'
 
 export default {
   props: ['block', 'userInput', 'blockData', 'documentId'],
   computed: {
+    headingDepth () {
+      return normalizeHeadingDepth(this.block.depth)
+    },
+
+    headingTag () {
+      return headingTagForDepth(this.block.depth)
+    },
+
     headingText () {
-      return BlockStyle.getRenderedInlineText(this.block.markdown)
+      return BlockStyle.getRenderedHeadingText(this.block.markdown)
     }
   },
 }
@@ -19,11 +32,8 @@ export default {
 .resource-block {
   &-heading {
     @apply font-bold;
-    > p {
-      @apply mt-4;
-      > span {
-        @apply block;
-      }
+    > span {
+      @apply block;
     }
   }
   &-heading-1 {
