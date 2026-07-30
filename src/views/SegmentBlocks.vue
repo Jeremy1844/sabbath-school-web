@@ -24,17 +24,17 @@
       }"
       >
         <div v-if="!titleBelowCover">
-          <p v-if="segment.date" class="text-gray-300">{{ DayJS(segment.date, 'DD/MM/YYYY').format('dddd, MMMM DD') }}</p>
+          <p v-if="segment.date" :class="cover ? 'segment-muted-on-cover' : 'segment-muted'">{{ DayJS(segment.date, 'DD/MM/YYYY').format('dddd, MMMM DD') }}</p>
           <p :style="`${segmentTitleTextStyle.style}`" :class="['segment-title', `${segmentTitleTextStyle.class}`, {'segment-title-plain': !segment.markdownTitle}]" v-html="title"></p>
-          <p :style="`${segmentSubtitleTextStyle.style}`" :class="['segment-subtitle', `${segmentSubtitleTextStyle.class}`]" v-html="subtitle"></p>
+          <p :style="`${segmentSubtitleTextStyle.style}`" :class="['segment-subtitle', `${segmentSubtitleTextStyle.class}`, cover ? 'segment-muted-on-cover' : 'segment-muted']" v-html="subtitle"></p>
         </div>
       </div>
     </div>
 
     <div class="p-5" v-if="titleBelowCover">
-      <p v-if="segment.date" class="text-gray-300">{{ DayJS(segment.date, 'DD/MM/YYYY').format('dddd, MMMM DD') }}</p>
+      <p v-if="segment.date" class="segment-muted">{{ DayJS(segment.date, 'DD/MM/YYYY').format('dddd, MMMM DD') }}</p>
       <p :style="`${segmentTitleTextStyle.style}`" :class="['segment-title', `${segmentTitleTextStyle.class}`, {'segment-title-plain': !segment.markdownTitle}]" v-html="title"></p>
-      <p :style="`${segmentSubtitleTextStyle.style}`" :class="['segment-subtitle', `${segmentSubtitleTextStyle.class}`]" v-html="subtitle"></p>
+      <p :style="`${segmentSubtitleTextStyle.style}`" :class="['segment-subtitle', 'segment-muted', `${segmentSubtitleTextStyle.class}`]" v-html="subtitle"></p>
     </div>
 
     <slot v-if="$slots.pdf" name="pdf"></slot>
@@ -130,7 +130,11 @@ export default {
   }
 }
 
-.segment-subtitle {
-  @apply text-gray-400;
+.segment-muted {
+  @apply text-gray-500 theme-sepia:text-yellow-900 theme-dark:text-gray-300;
+}
+
+.segment-muted-on-cover {
+  @apply text-gray-300;
 }
 </style>
