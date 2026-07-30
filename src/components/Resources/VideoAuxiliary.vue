@@ -1,7 +1,9 @@
 <template>
   <div v-if="video">
     <div>
-      <VideoIcon class="auxiliary-icon -mb-2 -mr-1" @click="videoAuxOpen=true" />
+      <button type="button" @click="videoAuxOpen=true" aria-label="Open video player">
+        <VideoIcon class="auxiliary-icon -mb-2 -mr-1" aria-hidden="true" />
+      </button>
     </div>
     <Popup :open="videoAuxOpen" @closed="videoAuxOpen = false" :large="true">
       <VideoPlaylist :video="video" />

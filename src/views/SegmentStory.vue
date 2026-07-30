@@ -6,7 +6,9 @@
         <slot name="auxPdfStory"></slot>
       </div>
       <div class="px-6 flex flex-row gap-5 items-center">
-        <FullScreenIcon @click="enterFullScreen()" class="w-4 mt-1 cursor-pointer" />
+        <button type="button" @click="enterFullScreen()" aria-label="Open full screen">
+          <FullScreenIcon class="w-4 mt-1 cursor-pointer" aria-hidden="true" />
+        </button>
         <slot name="auxAudio"></slot>
       </div>
     </div>

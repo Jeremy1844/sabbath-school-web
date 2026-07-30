@@ -15,6 +15,7 @@
                         :class="{'rotate-180': minimized, 'pointer-events-auto': minimized}"
                         class="outline-none order-1 sm:order-2"
                         ref="cancelButtonRef"
+                        :aria-label="minimized ? 'Expand dialog' : 'Minimize dialog'"
                         @click="toggleMini()">
                   <ChevronDownIcon class="h-6 w-6 text-white transition-all" aria-hidden="true" />
                 </button>
@@ -22,6 +23,7 @@
                         type="button"
                         class="outline-none order-2 sm:order-1"
                         ref="cancelButtonRef"
+                        aria-label="Close dialog"
                         @click="closed()">
                   <XMarkIcon class="h-6 w-6 text-white hover:rotate-90 transition-all" aria-hidden="true" />
                 </button>

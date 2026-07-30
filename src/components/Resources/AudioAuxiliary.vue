@@ -1,7 +1,9 @@
 <template>
   <div v-if="audio && audio.length > 0">
     <div>
-      <AudioIcon class="auxiliary-icon -mb-2 -mr-1" @click="audioAuxOpen=true" />
+      <button type="button" @click="audioAuxOpen=true" aria-label="Open audio player">
+        <AudioIcon class="auxiliary-icon -mb-2 -mr-1" aria-hidden="true" />
+      </button>
     </div>
     <Popup :open="audioAuxOpen" @closed="audioAuxOpen = false" :large="true">
       <AudioPlaylist :audio="audio" :target="target" />

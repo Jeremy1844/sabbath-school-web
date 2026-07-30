@@ -1,7 +1,7 @@
 <template>
   <Menu as="div" class="relative">
-    <MenuButton class="flex items-center cursor-pointer">
-      <ThemeIcon class="auxiliary-icon" />
+    <MenuButton class="flex items-center cursor-pointer" aria-label="Reading appearance">
+      <ThemeIcon class="auxiliary-icon" aria-hidden="true" />
     </MenuButton>
     <transition
         enter-active-class="transition duration-100 ease-out"

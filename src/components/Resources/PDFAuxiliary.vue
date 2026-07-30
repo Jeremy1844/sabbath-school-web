@@ -10,7 +10,9 @@
           <DocumentTextIcon class="auxiliary-icon" /> Original PDF</button>
       </div>
     </template>
-    <DocumentTextIcon v-else class="auxiliary-icon" @click="togglePdf()" />
+    <button v-else type="button" @click="togglePdf()" :aria-label="pdfAuxOpen ? 'Hide PDF' : 'Show PDF'">
+      <DocumentTextIcon class="auxiliary-icon" aria-hidden="true" />
+    </button>
   </div>
 </template>
 

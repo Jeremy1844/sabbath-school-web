@@ -1,7 +1,7 @@
 <template>
   <Menu as="div" class="relative">
-    <MenuButton>
-      <ReaderOptionsIcon class="hover:fill-gray-400 w-6 h-6 fill-white mr-4 mb-2" />
+    <MenuButton aria-label="Reader settings">
+      <ReaderOptionsIcon class="hover:fill-gray-400 w-6 h-6 fill-white mr-4 mb-2" aria-hidden="true" />
     </MenuButton>
     <transition
         enter-active-class="transition duration-100 ease-out"

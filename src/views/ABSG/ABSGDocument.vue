@@ -7,8 +7,8 @@
       <div class="order-1 md:order-0 md:w-3/12 lg:w-3/12 xl:w-2/12 md:text-right shrink-0">
         <div class="flex flex-col gap-5">
           <div class="w-3/2 md:w-full items-center md:items-end gap-2 flex md:flex-col md:text-right">
-            <router-link tag="div" :to="{'name': 'publication', params: { resourceLanguage: $route.params.resourceLanguage, resourceName: resource.name }}" class="shrink-0">
-              <img :src="resource.covers.portrait" class="rounded w-24 md:w-full shadow-xl" />
+            <router-link tag="div" :to="{'name': 'publication', params: { resourceLanguage: $route.params.resourceLanguage, resourceName: resource.name }}" class="shrink-0" :aria-label="`Back to ${resource.title}`">
+              <img :src="resource.covers.portrait" class="rounded w-24 md:w-full shadow-xl" alt="" />
             </router-link>
             <div class="flex flex-col p-2 gap-2">
               <router-link tag="div" :to="{'name': 'publication', params: { resourceLanguage: $route.params.resourceLanguage, resourceName: resource.name }}"  class="font-bold">
