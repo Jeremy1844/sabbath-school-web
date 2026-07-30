@@ -12,8 +12,10 @@ import Highlighter from '@/plugins/Highlighter/'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { authStore } from '@/stores/auth'
+import { useLanguageStore } from '@/stores/language'
 import { VueHeadMixin, createHead } from '@unhead/vue'
 import gtmPlugin from './plugins/GTM/gtm'
+import DocumentLocale from '@/plugins/DocumentLocale/'
 
 DayJS.extend(customParseFormat)
 
@@ -96,6 +98,7 @@ getApp().then(({ default: App }) => {
     pinia.use(piniaPluginPersistedstate)
 
     app.use(pinia)
+    app.use(DocumentLocale, { languageStore: useLanguageStore(pinia) })
     app.use(router)
     app.mixin(VueHeadMixin)
     app.use(head)

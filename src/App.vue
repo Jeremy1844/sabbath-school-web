@@ -1,6 +1,5 @@
 <script setup>
-import { ref, watch, computed, onMounted } from 'vue'
-import { useLanguageStore } from '@/stores/language'
+import { computed, onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import Header from '@/components/Header.vue'
 import HeaderAIJBabies from '@/components/HeaderAIJBabies.vue'
@@ -11,17 +10,6 @@ import HeaderAIJPrimary from '@/components/HeaderAIJPrimary.vue'
 import FooterAIJPrimary from '@/components/FooterAIJPrimary.vue'
 import HeaderAIJKindergarten from '@/components/HeaderAIJKindergarten.vue'
 import FooterAIJKindergarten from '@/components/FooterAIJKindergarten.vue'
-
-let dir = ref('auto')
-
-watch(() => useLanguageStore().code, function() {
-  directionCalc()
-});
-
-const directionCalc = function () {
-  let languageCode = useLanguageStore().locale.code
-  dir = ['ar', 'fa', 'he'].includes(languageCode) ? 'rtl' : 'auto'
-}
 
 const isAIJBabies = computed(() => {
   return window.location.hostname.indexOf(import.meta.env.VITE_APP_AIJ_BABIES_HOST) === 0
@@ -56,11 +44,10 @@ onMounted(() => {
   changeFavicon(iconSource)
 })
 
-directionCalc()
 </script>
 
 <template>
-  <div :dir="dir" :class="{'aij-theme': isAIJBabies || isAIJBeginner || isAIJPrimary || isAIJKindergarten}">
+  <div :class="{'aij-theme': isAIJBabies || isAIJBeginner || isAIJPrimary || isAIJKindergarten}">
     <div>
       <HeaderAIJBabies v-if="isAIJBabies" />
       <HeaderAIJBeginner v-else-if="isAIJBeginner" />

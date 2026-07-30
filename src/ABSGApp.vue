@@ -1,22 +1,8 @@
 <script setup>
-import { ref, watch, computed, onMounted } from 'vue'
-import { useLanguageStore } from '@/stores/language'
+import { onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import ABSGHeader from '@/components/ABSG/ABSGHeader.vue'
 import ABSGFooter from '@/components/ABSG/ABSGFooter.vue'
-
-let dir = ref('auto')
-
-watch(() => useLanguageStore().code, function() {
-  directionCalc()
-});
-
-const directionCalc = function () {
-  let languageCode = useLanguageStore().locale.code
-  dir = ['ar', 'fa', 'he'].includes(languageCode) ? 'rtl' : 'auto'
-}
-
-directionCalc()
 
 onMounted(() => {
   let iconSource = '/assets/logo.png'
